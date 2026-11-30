@@ -21,7 +21,7 @@ medidores).
 ## Resultado del candidato 1 (2026-11-30, E-0441): descartado
 
 Mediana de -347 mA sin ahorro frente a -354 mA con él (4 muestras por tramo) y cuelgue cerca de un minuto después de
-volver a 1066 MHz; causa del cuelgue desconocida. La corriente de reposo no está en la frecuencia del clúster pequeño.
+volver a 1066 MHz; causa del cuelgue desconocida. En esta única prueba no se ve ahorro al bajar el clúster pequeño: no se insiste por esa vía (el candidato 1 de abajo queda anulado).
 
 ## Candidatos
 

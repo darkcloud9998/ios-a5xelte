@@ -8,7 +8,12 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ---
 
-## Nota vigente (2026-11-28 12:36): pausa
+## Nota vigente (2026-11-30 23:10)
+
+- **Prueba A/B del reposo (E-0441): FALLIDA.** Sin ahorro (mediana -354 frente a -347 mA) y cuelgue un minuto después del primer ciclo. **No activar `kern.hero_little_idle`.** BOOT sigue en min137 (con el interruptor apagado). Teléfono en TWRP, 68 %.
+- **Siguiente en energía:** no tocar relojes a ciegas; buscar primero, solo leyendo, qué queda encendido (relojes y reguladores) comparando con Linux en TWRP.
+
+## Nota anterior (2026-11-28 12:36): pausa
 
 - **Teléfono:** apagado desde TWRP (75 % de batería). BOOT = min137 (E-0440, D-0128): `kern.hero_little_idle` apagado por defecto. Vuelta atrás: min136.
 - **Siguiente prueba:** arrancar, comprobar `tools/hero ssh`, que el Director desconecte y bloquee, lanzar `nohup /private/var/herolte/ssh/bin/hero-ab-reposo.sh 3 180 >/dev/null 2>&1 &`, leer `hero-ab.txt` y `hero-power.txt`. Se adopta solo si baja al menos 25 mA en las tres comparaciones y sin cuelgues.

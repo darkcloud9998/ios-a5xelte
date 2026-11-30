@@ -6486,3 +6486,18 @@ sha256 = "508eb7f9e170d9ea0e51f5d2a0a3ce6feae74c79987b473e12a3bd420d54211b"
 size = 703
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0441"
+title = "PRUEBA A/B DEL CLÚSTER PEQUEÑO CON LA PANTALLA APAGADA (min137, D-0128): FALLIDA, NO SE ADOPTA; teléfono desconectado y bloqueado, guion en el propio teléfono (3 pares de 180 s) desde las 22:42:16; tramo normal 22:42-22:45: -362, -355, -340, -326 mA (mediana -347); tramo ahorro 22:45-22:48 (533 MHz y 0,675 V, registrado 'idle: 533 MHz ... vdd_apollo 0x3c set', state=1 comprobado por SSH): -317, -339, -458, -369 mA (mediana -354): SIN AHORRO APRECIABLE (4 muestras por tramo, ruidosas); a las 22:48:17 vuelta correcta a 1066 MHz y 0x53 (cambio 2 en el registro); EL SISTEMA MURIÓ en el segundo tramo normal: última muestra de potencia 22:49:21, último latido 'alive 540 s', sin pánico en el registro, el guion no escribió más marcas; el Director lo encontró apagado y frío y entró en TWRP (S-Boot marca reinicio por botón, PINRST, que es su pulsación y no dice la causa); SE DESCONOCE la causa del cuelgue: ocurrió cerca de un minuto después del primer ciclo bajar+subir, así que el cambio de reloj es el sospechoso principal, SIN DEMOSTRAR; kern.hero_little_idle queda apagado por defecto (min137 se comporta como min136 con él a 0) y no se volverá a activar; el criterio fijado antes (>= 25 mA en tres pares y sin cuelgues) no se cumple"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0441-prueba-ab.txt"
+location = "scratch"
+created = "2026-11-30"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "8c3259ae444eca34e51731d430571dd3cebe7dd581b6221cab38e9f71b1caa53"
+size = 3572
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

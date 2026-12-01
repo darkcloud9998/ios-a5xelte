@@ -135,6 +135,7 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 | D-0128 | APPROVED | operation | 2026-11-28 | Una escritura de BOOT: interruptor en el kernel (apagado por defecto) para bajar el clúster pequeño con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-11-28: 'Si, autorizo', respondiendo a: 'Con una sola escritura de BOOT metería un interruptor en el kernel, apagado por defecto... Responde «sí, BOOT» y preparo el cambio, lo compilo, lo reviso y lo escribo. Guardo la imagen actual para volver atrás. El riesgo es que el teléfono se cuelgue y tengas que entrar en TWRP con las teclas'. |
 | D-0129 | APPROVED | operation | 2026-12-01 | Una escritura de BOOT: min138, interruptor kern.hero_panel_sleep (apagado por defecto) para dormir el panel con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-12-01: 'sí, BOOT', respondiendo a la propuesta de escribir min138 (retira 0492, añade 0493 apagado por defecto), con el riesgo declarado de que la pantalla no vuelva al desbloquear, y 'Guardo min137 para volver atrás'. |
 | D-0130 | APPROVED | operation | 2026-12-01 | Una escritura de BOOT: reponer min136 para comparar la estabilidad | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-12-01: 'sí, BOOT min136', respondiendo a la propuesta de escribir min136 (anterior a 0492 y 0493) y repetir la vigilancia de 20 minutos. |
+| D-0131 | APPROVED | operation | 2026-12-01 | Trabajo autónomo: 40 escrituras (BOOT y zona DROP, en total) sin pedir permiso cada vez, y descargar e investigar lo necesario | director | director | publish, device-write-boot, device-write-userdata, device-read | Mensaje del Director (PioXI), 2026-12-01: 'Autorizo a que trabajes de forma autonoma 40 escrituras sin pedir permiso tanto DROP como BOOT como lo que te haga falta descargar o investigar'. |
 
 ## D-0001 — Sistema de gobierno de ingeniería autónoma (carpeta governance/, herramienta tools/governance.py)
 - **Estado:** APPROVED (director, 2026-11-13)
@@ -913,4 +914,10 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 - **Razón:** Tres cuelgues (E-0441, E-0445, E-0446): saber si vienen de los cambios posteriores a min136.
 - **Consecuencias:** UNA escritura de BOOT con min136 (sha256 56d3312c5cb6f13b05c16b4d7bd0bd3444717f05e40ddda09b90b1ac8a3e80b7). Lectura de vuelta y EFS comprobado. Solo BOOT.
 - **Cómo se revierte:** Escribir de nuevo min138 (sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf), con nueva autorización.
+
+## D-0131 — Trabajo autónomo: 40 escrituras (BOOT y zona DROP, en total) sin pedir permiso cada vez, y descargar e investigar lo necesario
+- **Estado:** APPROVED (director, 2026-12-01)
+- **Razón:** Investigar los cuelgues (E-0441..E-0447) y seguir el trabajo sin pedir cada escritura.
+- **Consecuencias:** LECTURA DEL INGENIERO (la más estricta donde el mensaje no concreta): 40 escrituras EN TOTAL entre BOOT y zona DROP; el mensaje no pone fecha y el ingeniero le pone caducidad 2026-12-08 (la de su propuesta anterior); siguen fuera EFS, RECOVERY, cargadores y cualquier otra partición, borrar datos del Director, y lo no cubierto por D-0127 en USERDATA; cada escritura se informa con su hash y lectura de vuelta y se lleva la cuenta (contador en las evidencias); se conserva una imagen de vuelta atrás. Descargar e investigar: fuentes públicas, sin enviar datos del Director.
+- **Cómo se revierte:** El Director puede revocarla con un mensaje; vence el 2026-12-08 o al llegar a 40 escrituras.
 

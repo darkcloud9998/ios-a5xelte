@@ -10,6 +10,8 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ## Nota vigente (2026-12-01 14:15)
 
+- **Permiso vigente: D-0131** (40 escrituras en total BOOT+DROP sin preguntar, hasta 2026-12-08). Contador: 0 de 40. Fuera: EFS, RECOVERY, cargadores, datos del Director.
+
 - Cuatro cuelgues (el 4.º con min136, E-0447). En marcha desde 13:58: min136 sin consultas, `recovery.after` 2400 (debe volver a TWRP ~14:41).
 - Preparados y SIN escribir (E-0448): min139 (perro guardián `kern.hero_wdt`) y hero-run con alimentador (`wdt.on` = segundos, p. ej. 120, en la zona DROP). Falta autorización de BOOT. Prueba del guardián: armarlo y matar el alimentador (o `hero-sysctl kern.hero_wdt 60` sin alimentar) y ver que vuelve a TWRP.
 

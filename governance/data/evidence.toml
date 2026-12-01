@@ -6531,3 +6531,18 @@ sha256 = "008fe8b612955ea0416bff95f06c2483d8aa96eba35fc6b48f7553b521b5d77e"
 size = 3308
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0444"
+title = "min138 ESCRITA EN BOOT (autorización D-0129, 'sí, BOOT'), sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf, leída de vuelta, EFS intacto; arranque posterior con SSH; kern.hero_panel_sleep a 0 al arrancar; INTERRUPTOR SIN ACTIVAR TODAVÍA; vuelta atrás: min137 (sha256 f2936addd3d299c86fa269ce0d79d42605179f32e207ec5a3789df752f58fcbb)"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0444-flash.log"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "6c25f65d9b7c63c79378561e6a7d14c8b8a1bc8a4579a3fe49d1a1b6d1d1a3ac"
+size = 703
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

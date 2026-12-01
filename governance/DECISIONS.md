@@ -133,6 +133,7 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 | D-0126 | SUPERSEDED | operation | 2026-11-22 | Propuesta: renovar D-0123 (80 escrituras de BOOT y 80 de DROP) con la misma forma y una caducidad nueva | ingeniero | — | — | — |
 | D-0127 | APPROVED | operation | 2026-11-27 | 30 días: zona DROP y canal SSH (cambiar archivos de HackiOS, instalar o quitar nuestras apps, parar o arrancar procesos) | ingeniero | director | device-write-userdata, device-read | Mensaje del Director (PioXI), 2026-11-27: 'Autorizo 30 días zona DROP y SSH como propones, empieza, planea y ejecuta', respondiendo a la propuesta literal: 'Autorizo 30 días: zona DROP, y por SSH cambiar archivos de HackiOS, instalar o quitar nuestras apps y parar o arrancar procesos. Nada de particiones (BOOT se pide aparte), nada de borrar mis datos, nada de EFS, RECOVERY ni cargadores.' |
 | D-0128 | APPROVED | operation | 2026-11-28 | Una escritura de BOOT: interruptor en el kernel (apagado por defecto) para bajar el clúster pequeño con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-11-28: 'Si, autorizo', respondiendo a: 'Con una sola escritura de BOOT metería un interruptor en el kernel, apagado por defecto... Responde «sí, BOOT» y preparo el cambio, lo compilo, lo reviso y lo escribo. Guardo la imagen actual para volver atrás. El riesgo es que el teléfono se cuelgue y tengas que entrar en TWRP con las teclas'. |
+| D-0129 | APPROVED | operation | 2026-12-01 | Una escritura de BOOT: min138, interruptor kern.hero_panel_sleep (apagado por defecto) para dormir el panel con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-12-01: 'sí, BOOT', respondiendo a la propuesta de escribir min138 (retira 0492, añade 0493 apagado por defecto), con el riesgo declarado de que la pantalla no vuelva al desbloquear, y 'Guardo min137 para volver atrás'. |
 
 ## D-0001 — Sistema de gobierno de ingeniería autónoma (carpeta governance/, herramienta tools/governance.py)
 - **Estado:** APPROVED (director, 2026-11-13)
@@ -899,4 +900,10 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 - **Razón:** Medir si bajar frecuencia y tensión del clúster pequeño reduce el consumo con la pantalla apagada (E-0434; docs/herolte-reposo-plan-20261128.md).
 - **Consecuencias:** UNA escritura de BOOT con la imagen del interruptor, más la reposición de la imagen anterior (min136) solo si la nueva falla. Verificador sin FAIL, lectura de vuelta y EFS comprobado. Solo BOOT.
 - **Cómo se revierte:** Escribir de nuevo min136 (sha256 56d3312c5cb6f13b05c16b4d7bd0bd3444717f05e40ddda09b90b1ac8a3e80b7).
+
+## D-0129 — Una escritura de BOOT: min138, interruptor kern.hero_panel_sleep (apagado por defecto) para dormir el panel con la pantalla apagada
+- **Estado:** APPROVED (director, 2026-12-01)
+- **Razón:** Medir si dormir el panel reduce el consumo con la pantalla apagada (E-0442, E-0443).
+- **Consecuencias:** UNA escritura de BOOT con min138 (sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf), más la reposición de min137 solo si min138 falla. Verificador sin FAIL, lectura de vuelta y EFS comprobado. Solo BOOT.
+- **Cómo se revierte:** Escribir de nuevo min137 (sha256 f2936addd3d299c86fa269ce0d79d42605179f32e207ec5a3789df752f58fcbb).
 

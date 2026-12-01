@@ -134,6 +134,7 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 | D-0127 | APPROVED | operation | 2026-11-27 | 30 días: zona DROP y canal SSH (cambiar archivos de HackiOS, instalar o quitar nuestras apps, parar o arrancar procesos) | ingeniero | director | device-write-userdata, device-read | Mensaje del Director (PioXI), 2026-11-27: 'Autorizo 30 días zona DROP y SSH como propones, empieza, planea y ejecuta', respondiendo a la propuesta literal: 'Autorizo 30 días: zona DROP, y por SSH cambiar archivos de HackiOS, instalar o quitar nuestras apps y parar o arrancar procesos. Nada de particiones (BOOT se pide aparte), nada de borrar mis datos, nada de EFS, RECOVERY ni cargadores.' |
 | D-0128 | APPROVED | operation | 2026-11-28 | Una escritura de BOOT: interruptor en el kernel (apagado por defecto) para bajar el clúster pequeño con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-11-28: 'Si, autorizo', respondiendo a: 'Con una sola escritura de BOOT metería un interruptor en el kernel, apagado por defecto... Responde «sí, BOOT» y preparo el cambio, lo compilo, lo reviso y lo escribo. Guardo la imagen actual para volver atrás. El riesgo es que el teléfono se cuelgue y tengas que entrar en TWRP con las teclas'. |
 | D-0129 | APPROVED | operation | 2026-12-01 | Una escritura de BOOT: min138, interruptor kern.hero_panel_sleep (apagado por defecto) para dormir el panel con la pantalla apagada | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-12-01: 'sí, BOOT', respondiendo a la propuesta de escribir min138 (retira 0492, añade 0493 apagado por defecto), con el riesgo declarado de que la pantalla no vuelva al desbloquear, y 'Guardo min137 para volver atrás'. |
+| D-0130 | APPROVED | operation | 2026-12-01 | Una escritura de BOOT: reponer min136 para comparar la estabilidad | ingeniero | director | device-write-boot, device-read | Mensaje del Director (PioXI), 2026-12-01: 'sí, BOOT min136', respondiendo a la propuesta de escribir min136 (anterior a 0492 y 0493) y repetir la vigilancia de 20 minutos. |
 
 ## D-0001 — Sistema de gobierno de ingeniería autónoma (carpeta governance/, herramienta tools/governance.py)
 - **Estado:** APPROVED (director, 2026-11-13)
@@ -906,4 +907,10 @@ Estados: `PROPOSED` (propuesta, **sin efecto**), `APPROVED` (aprobada por quien 
 - **Razón:** Medir si dormir el panel reduce el consumo con la pantalla apagada (E-0442, E-0443).
 - **Consecuencias:** UNA escritura de BOOT con min138 (sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf), más la reposición de min137 solo si min138 falla. Verificador sin FAIL, lectura de vuelta y EFS comprobado. Solo BOOT.
 - **Cómo se revierte:** Escribir de nuevo min137 (sha256 f2936addd3d299c86fa269ce0d79d42605179f32e207ec5a3789df752f58fcbb).
+
+## D-0130 — Una escritura de BOOT: reponer min136 para comparar la estabilidad
+- **Estado:** APPROVED (director, 2026-12-01)
+- **Razón:** Tres cuelgues (E-0441, E-0445, E-0446): saber si vienen de los cambios posteriores a min136.
+- **Consecuencias:** UNA escritura de BOOT con min136 (sha256 56d3312c5cb6f13b05c16b4d7bd0bd3444717f05e40ddda09b90b1ac8a3e80b7). Lectura de vuelta y EFS comprobado. Solo BOOT.
+- **Cómo se revierte:** Escribir de nuevo min138 (sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf), con nueva autorización.
 

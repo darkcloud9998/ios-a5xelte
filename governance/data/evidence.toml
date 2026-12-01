@@ -6561,3 +6561,18 @@ sha256 = "779078ec2df40d874e4e6970236a4fc2289b14efae6115dc00e5ab1b3d571838"
 size = 2513
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0446"
+title = "TERCER CUELGUE (min138, kern.hero_panel_sleep=0, el panel no intervino): arranque 11:33:51, SSH 11:35:58, respondió hasta las 11:51:38; último latido del teléfono 11:51:25, último latido del registro 'alive 1020 s'; la pantalla estaba apagada ('display off', DECON parado), núcleos 1-4 %, 188-199 mA con cable, sin pánico ni aviso; el registro simplemente se corta; en marcha había además un bucle de latido mío (sh y date cada 5 s) y el servidor SSH; el patrón de los tres: pantalla apagada o recién encendida; el interruptor del panel no es condición necesaria"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0446-resumen.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "ff9ae8a21f74d69bb27b3a598268f55c1cd316f55e858d0d526e7a2b62acd72d"
+size = 1468
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

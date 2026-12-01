@@ -6591,3 +6591,18 @@ sha256 = "b6a17232c80d1403c3f23f5cf5027022adda05de895ae925652a5fb6b9135298"
 size = 1238
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0448"
+title = "min139 Y hero-run PREPARADOS, NADA ESCRITO: kernel CI xnu-fast 46651744362 (commit f2b8b87, suma coincide) = serie de min136 + 0493 (panel, apagado, con el registro de estado corregido) + 0494 (kern.hero_wdt: perro guardián del SoC a TWRP, apagado por defecto), misma línea que min136, imagen sha256 ee3c293d62425dc1a37bb7515273a8110706437ab754e4a2a94550391a9ba971, verificador 36 PASS 0 FAIL; hero-run de mesa-ios 46651733448 con el alimentador (wdt.on); EL PERRO GUARDIÁN NO SE HA PROBADO; requiere autorización de BOOT"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0448-min139-y-herorun.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "2552755473e532c11456043b804cdb247a9f5031f76b6b01bbb2fb089cff97df"
+size = 3443
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

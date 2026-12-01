@@ -8,7 +8,12 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ---
 
-## Nota vigente (2026-12-01 12:05)
+## Nota vigente (2026-12-01 14:15)
+
+- Cuatro cuelgues (el 4.º con min136, E-0447). En marcha desde 13:58: min136 sin consultas, `recovery.after` 2400 (debe volver a TWRP ~14:41).
+- Preparados y SIN escribir (E-0448): min139 (perro guardián `kern.hero_wdt`) y hero-run con alimentador (`wdt.on` = segundos, p. ej. 120, en la zona DROP). Falta autorización de BOOT. Prueba del guardián: armarlo y matar el alimentador (o `hero-sysctl kern.hero_wdt 60` sin alimentar) y ver que vuelve a TWRP.
+
+## Nota anterior (2026-12-01 12:05)
 
 - Tercer cuelgue (E-0446, min138, interruptor a 0, pantalla apagada, ~17 min). **BOOT repuesto a min136** (D-0130). En marcha: la misma vigilancia (latido cada 5 s + SSH cada ~50 s). Si min136 aguanta varias veces, sospechar de 0492/0493; si se cuelga igual, buscar en otra parte (userland nueva: SSH, medidor, hakios-gl).
 

@@ -6576,3 +6576,18 @@ sha256 = "ff9ae8a21f74d69bb27b3a598268f55c1cd316f55e858d0d526e7a2b62acd72d"
 size = 1468
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0447"
+title = "CUARTO CUELGUE, ESTA VEZ CON min136 (sin 0492 ni 0493): latido cada 5 s sin huecos de 12:01:03 a 12:27:33 (~28 min de vida) y SSH respondiendo hasta ~12:27; reset_reason MPON (reinicio forzado por el Director); POR TANTO LOS CAMBIOS DE KERNEL POSTERIORES A min136 NO SON NECESARIOS PARA EL CUELGUE; dato raro sin explicar: el registro persistente del kernel termina en 'alive 480 s' (~12:07), 20 minutos antes de que parara el latido, con 418 KB de 4 MB usados: el hilo del registro dejó de escribir mucho antes de que muriera el sistema (hipótesis sin probar: algo atascado en el controlador UFS, que el registro usa directamente); corrijo lo que di por supuesto: el final del registro NO fija la hora de un cuelgue"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0447-resumen.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "b6a17232c80d1403c3f23f5cf5027022adda05de895ae925652a5fb6b9135298"
+size = 1238
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

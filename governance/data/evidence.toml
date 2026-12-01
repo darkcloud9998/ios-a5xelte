@@ -6546,3 +6546,18 @@ sha256 = "6c25f65d9b7c63c79378561e6a7d14c8b8a1bc8a4579a3fe49d1a1b6d1d1a3ac"
 size = 703
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0445"
+title = "PRIMERA PRUEBA DEL INTERRUPTOR DEL PANEL (min138): (1) EL PANEL NUNCA SE DURMIÓ: 'HEROLTE PANEL: command 0x28 not sent: status 0x1090000 fifoctrl 0x1557', state=-1: ERROR MÍO en 0493, leí el estado en el desplazamiento 0x0, que es el registro de versión (0x1090000); el estado de la capa física está en 0x8 (volcado de arranque: dsim +0x8 = 0x7fc00, bit 10 puesto); por tanto el 'vuelve bien' del Director es la pantalla normal, sin ningún comando enviado; corregido en el parche (sin escribir); (2) CUELGUE: pantalla apagada de ~10:54:50 a 10:58:13 con los dominios apagados por la escalera, despertó bien (restore del DECON y de los ocho dominios en el registro) y el sistema dejó de registrar unos 15-25 s después (3 líneas de 5 s del framebuffer, última muestra de potencia 10:58:01, sin respuesta de red desde 11:00); sin pánico en el registro; CAUSA DESCONOCIDA; es el segundo cuelgue sin explicar en dos días (E-0441, otro kernel, con la pantalla apagada) y en ninguno hay prueba de que lo cause el cambio nuevo ni de que no"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0445-panel-y-cuelgue.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "779078ec2df40d874e4e6970236a4fc2289b14efae6115dc00e5ab1b3d571838"
+size = 2513
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

@@ -8,7 +8,12 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ---
 
-## Nota vigente (2026-12-01)
+## Nota vigente (2026-12-01 11:35)
+
+- **PRIORIDAD: estabilidad.** Dos cuelgues sin explicar (E-0441 min137; E-0445 min138, ~20 s tras despertar de 3,4 min apagada, interruptor del panel sin llegar a actuar). Antes de medir energía: arrancar min138 SIN activar nada, bloquear 4 min, desbloquear y usar, dos veces. Si se cuelga, repetir con min136.
+- El parche 0493 tenía mal el registro de estado (0x0 en vez de 0x8): corregido en git, sin compilar ni escribir.
+
+## Nota anterior (2026-12-01)
 
 - **min138 preparada, sin escribir** (E-0443): quita 0492 y añade 0493 `kern.hero_panel_sleep` (apagado por defecto). Falta autorización de BOOT.
 - **Orden de prueba:** escribir, arrancar; con el interruptor a 1, UNA prueba de bloquear 20 s y desbloquear (la imagen debe volver); solo entonces `hero-ab-reposo.sh 3 180 kern.hero_panel_sleep` con el cable quitado.

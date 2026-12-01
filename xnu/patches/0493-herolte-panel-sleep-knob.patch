@@ -21,7 +21,7 @@ With the screen off the S6E3HA3 stayed on and powered, showing black (SweetFrame
 + * Samsung's driver sends it DCS display off (0x28) and sleep in (0x10) (and cuts its rails, which is not done here), and
 + * sleep out (0x11), 120 ms, display on (0x29) to bring it back. The commands are DCS short writes through DSIM0
 + * (0x13900000, dsim_reg_8890.c: PKTHDR 0x3c; the header FIFO empty, FIFOCTRL 0x4c bit 10, INTSRC 0x34 bit 28) over the
-+ * link as the bootloader left it, only if its HS clock is up (STATUS 0x0 bit 10). Off by default:
++ * link as the bootloader left it, only if its HS clock is up (DPHY status 0x8 bit 10). Off by default:
 + * kern.hero_panel_sleep=1 sleeps it once the screen has been off 5 s and the DECON is stopped, and it wakes as soon as
 + * the screen is asked on, the sysctl is 0 or the phone halts. kern.hero_panel_state: 0 awake, 1 asleep, -1 a command
 + * did not go out (no more sleeping this boot; waking is still tried).
@@ -48,7 +48,7 @@ With the screen off the S6E3HA3 stayed on and powered, showing black (SweetFrame
 +	if (!panel_dsim) {
 +		return false;
 +	}
-+	uint32_t status = hg_rd(panel_dsim, 0x0), fifo = hg_rd(panel_dsim, 0x4c);
++	uint32_t status = hg_rd(panel_dsim, 0x8), fifo = hg_rd(panel_dsim, 0x4c);    /* 0x8: DPHY status (0x0 is the version) */
 +	if (!shown) {
 +		shown = true;
 +		printf("HEROLTE PANEL: DSIM status %#x clkctrl %#x escmode %#x fifoctrl %#x intsrc %#x\n", status,

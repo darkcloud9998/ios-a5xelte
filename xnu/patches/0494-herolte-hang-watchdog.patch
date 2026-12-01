@@ -1,0 +1,134 @@
+herolte: kern.hero_wdt restarts a hung phone into recovery (0494)
+
+The phone has hung four times (E-0441..E-0447) with nothing in the log, and each time needed the buttons. This arms the SoC watchdog on request and pets it from the power thread only while user space feeds kern.hero_wdt_feed; otherwise the watchdog resets into TWRP (INFORM3 recovery), as 0281 did around the audio bring-up. Off by default.
+
+--- a/bsd/dev/herolte_gpu.c
++++ b/bsd/dev/herolte_gpu.c
+@@ -3946,6 +3946,111 @@
+ 	    hg_rd(disp_decon, 0x70), on ? "ON" : "STILL OFF", hg_rd(disp_decon, 0x8c) & 0xffff);
+ }
+ 
++/*
++ * 0494: a hang restarts the phone into recovery. The phone has hung four times with nothing in the log (E-0441 to
++ * E-0447) and every time someone has had to hold the buttons. kern.hero_wdt=N (30-600) arms the SoC's watchdog
++ * (0x10020000, as 0281 used it: reset enabled in the PMU, INFORM3 = recovery) and the power thread pets it only while
++ * user space has written kern.hero_wdt_feed in the last N seconds: a wedged user space, filesystem (the feeder syncs a
++ * file first), scheduler or kernel all end in a restart into TWRP, from where the log is read. Halfway through the
++ * silence the log says so. 0 disarms and puts INFORM3 back. Off by default.
++ */
++static int wdt_want;
++static int wdt_feed_value;
++static volatile uint64_t wdt_fed_at;
++static vm_offset_t wdt_regs, wdt_pmu;
++static bool wdt_armed;
++static uint32_t wdt_inform2, wdt_inform3, wdt_dis, wdt_mask;
++
++static int
++hero_wdt_feed_sysctl SYSCTL_HANDLER_ARGS
++{
++	int error = sysctl_handle_int(oidp, &wdt_feed_value, 0, req);
++	if (!error && req->newptr) {
++		wdt_fed_at = mach_absolute_time();
++	}
++	return error;
++}
++SYSCTL_INT(_kern, OID_AUTO, hero_wdt, CTLFLAG_RW | CTLFLAG_LOCKED, &wdt_want, 0,
++    "HEROLTE: restart into recovery after this many seconds without hero_wdt_feed (0: off)");
++SYSCTL_PROC(_kern, OID_AUTO, hero_wdt_feed, CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED, NULL, 0, hero_wdt_feed_sysctl, "I",
++    "HEROLTE: write to keep the watchdog quiet");
++
++/* From the power thread, every pass. */
++static void
++hg_wdt_follow(void)
++{
++	int want = wdt_want;
++	if (want != 0 && (want < 30 || want > 600)) {
++		want = 0;
++	}
++	if (!want) {
++		if (wdt_armed) {
++			hg_wr(wdt_regs, 0, 0);
++			hg_wr(wdt_pmu, 0x408, wdt_dis);
++			hg_wr(wdt_pmu, 0x40c, wdt_mask);
++			hg_wr(wdt_pmu, 0x808, wdt_inform2);
++			hg_wr(wdt_pmu, 0x80c, wdt_inform3);
++			wdt_armed = false;
++			printf("HEROLTE WD: disarmed\n");
++		}
++		return;
++	}
++	if (!wdt_armed) {
++		if (!wdt_regs) {
++			wdt_regs = ml_io_map(0x10020000u, 0x1000);
++			wdt_pmu = ml_io_map(0x105c0000u, 0x4000);
++		}
++		if (!wdt_regs || !wdt_pmu) {
++			wdt_want = 0;
++			return;
++		}
++		wdt_inform2 = hg_rd(wdt_pmu, 0x808);
++		wdt_inform3 = hg_rd(wdt_pmu, 0x80c);
++		wdt_dis = hg_rd(wdt_pmu, 0x408);
++		wdt_mask = hg_rd(wdt_pmu, 0x40c);
++		wdt_fed_at = mach_absolute_time();
++		hg_wr(wdt_pmu, 0x808, 0x12345678);
++		hg_wr(wdt_pmu, 0x80c, 0x12345674);
++		hg_wr(wdt_pmu, 0x408, wdt_dis & ~(1u << 24));
++		hg_wr(wdt_pmu, 0x40c, wdt_mask & ~(1u << 24));
++		hg_wr(wdt_regs, 4, 0xffff);
++		hg_wr(wdt_regs, 8, 0xffff);
++		hg_wr(wdt_regs, 0, (0xffu << 8) | (3u << 3) | (1u << 5) | 1u);
++		wdt_armed = true;
++		printf("HEROLTE WD: armed: %d s of silence, con %#x cnt %#x, pmu was %#x %#x inform %#x %#x\n", want, hg_rd(wdt_regs, 0),
++		    hg_rd(wdt_regs, 8), wdt_dis, wdt_mask, wdt_inform2, wdt_inform3);
++	}
++	uint64_t silent = 0;
++	absolutetime_to_nanoseconds(mach_absolute_time() - wdt_fed_at, &silent);
++	silent /= NSEC_PER_SEC;
++	static uint64_t said_at;
++	if (silent < (uint64_t)want) {
++		hg_wr(wdt_regs, 8, 0xffff);
++		if (silent >= (uint64_t)want / 2 && silent >= said_at + 10) {
++			said_at = silent;
++			printf("HEROLTE WD: user space silent for %llu s\n", silent);
++		}
++		if (silent < 10) {
++			said_at = 0;
++		}
++	} else {
++		static bool last_words;
++		if (!last_words) {
++			last_words = true;
++			printf("HEROLTE WD: silent for %llu s: no more petting, restart into recovery follows (cnt %#x)\n", silent,
++			    hg_rd(wdt_regs, 8));
++		}
++	}
++	static uint64_t beat_at;
++	uint64_t now_s = 0;
++	absolutetime_to_nanoseconds(mach_absolute_time(), &now_s);
++	now_s /= NSEC_PER_SEC;
++	if (now_s >= beat_at + 60) {
++		beat_at = now_s;
++		printf("HEROLTE WD: up %llu s, silent %llu s, cnt %#x\n", now_s, silent, hg_rd(wdt_regs, 8));
++	}
++}
++
+ static void
+ hg_power_thread(__unused void *arg, __unused wait_result_t wr)
+ {
+@@ -4410,6 +4515,7 @@
+ 			}
+ 		}
+ 		hg_panel_follow(off != 0 && ns > 5ull * NSEC_PER_SEC);       /* 0493 */
++		hg_wdt_follow();        /* 0494 */
+ 		/*
+ 		 * 0455 / 0459 (D-0098): herostep=<s> (s >= 10). With the screen off, 30 s after it went off and then every <s> s, three PMU power
+ 		 * domains are gated in turn (the six small ones, audio, G3D); DISP0 is left out (min86: it half-powers the display and the
+@@ -5758,6 +5864,7 @@
+ 	printf("HEROLTE: herohalt=%u: %s in 12 s (PS_HOLD_CONTROL %#x)\n", mode,
+ 	    off ? "power off" : (recovery ? "restart into recovery" : "restart"), *(volatile uint32_t *)(pmu + 0x330c));
+ 	panel_sleep_want = 0;   /* 0493: the panel awake before the reset */
++	wdt_want = 0;           /* 0494: the halt does its own restart */
+ 	hg_msleep(12000);
+ 	if (off) {
+ 		/* 0429: PS_HOLD_CONTROL read 0x5300 here (E-0248): bit 8 is the data bit S-Boot leaves high; clearing it is what

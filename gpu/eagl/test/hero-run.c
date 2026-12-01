@@ -509,6 +509,44 @@ recovery_timer(void *arg)
    return NULL;
 }
 
+/* wdt.on in the drop, "SECONDS": arms the kernel's hang watchdog (kern.hero_wdt, patch 0494) and feeds it every 5 s,
+ * only after a time stamp has reached the disk, so that a wedged filesystem stops the feeding too. After a restart by the
+ * watchdog the stamp says when user space was last alive. */
+static void *
+wdt_feeder(void *unused)
+{
+   (void)unused;
+   int seconds = 0;
+   FILE *f = fopen(DROP_DIR "wdt.on", "r");
+   if (!f)
+      return NULL;
+   if (fscanf(f, "%d", &seconds) != 1)
+      seconds = 0;
+   fclose(f);
+   if (seconds < 30 || seconds > 600) {
+      herodrm_log("hero-run: watchdog: wdt.on must be 30 to 600 seconds");
+      return NULL;
+   }
+   if (sysctlbyname("kern.hero_wdt", NULL, NULL, &seconds, sizeof(seconds)) != 0) {
+      herodrm_log("hero-run: watchdog: this kernel has no kern.hero_wdt (%s)", strerror(errno));
+      return NULL;
+   }
+   herodrm_log("hero-run: watchdog: armed, %d s", seconds);
+   for (;;) {
+      int one = 1;
+      f = fopen("/private/var/tmp/hero-wdt.txt", "w");
+      if (f) {
+         int ok = fprintf(f, "%ld\n", (long)time(NULL)) > 0;
+         ok = fflush(f) == 0 && fsync(fileno(f)) == 0 && ok;
+         ok = fclose(f) == 0 && ok;
+         if (ok)
+            sysctlbyname("kern.hero_wdt_feed", NULL, NULL, &one, sizeof(one));
+      }
+      sleep(5);
+   }
+   return NULL;
+}
+
 /* The live channel (D-0127): with ssh.on in the drop, Dropbear (tools/ssh: public keys only, root only) listens on port
  * 2222 for the PC's key in ssh/authorized_keys; its output goes to /private/var/tmp/dropbear.log and the Wi-Fi address
  * to the kernel log. Removing ssh.on stops it at the next boot. */
@@ -2093,6 +2131,9 @@ main(int main_argc, char **main_argv)
    pthread_t recovery;
    if (recovery_seconds && pthread_create(&recovery, NULL, recovery_timer, (void *)(intptr_t)recovery_seconds) == 0)
       pthread_detach(recovery);
+   pthread_t wdt;
+   if (access(DROP_DIR "wdt.on", F_OK) == 0 && pthread_create(&wdt, NULL, wdt_feeder, NULL) == 0)
+      pthread_detach(wdt);
    pthread_t ssh;
    if (access(DROP_DIR "ssh.on", F_OK) == 0 && pthread_create(&ssh, NULL, ssh_server, NULL) == 0)
       pthread_detach(ssh);

@@ -6501,3 +6501,18 @@ sha256 = "8c3259ae444eca34e51731d430571dd3cebe7dd581b6221cab38e9f71b1caa53"
 size = 3572
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0442"
+title = "CENSO DE LINUX (TWRP) CON LA PANTALLA APAGADA, SOLO LECTURA (debugfs montado en la RAM de TWRP), 2026-12-01, con cable (no vale para corriente): núcleos 0-5 a 130-1170 MHz con el gobernador interactive y 6-7 apagados; devfreq MIF 421 MHz (máx 1794), INT 255, DISP 168, CAM 600; vdd_apollo 0,600 V, vdd_mngs 0,694, vdd_int 0,631, vdd_dispcam 0,600, vdd_mif 0,881; APAGADOS al blanquear: vdd_g3d y los raíles del panel vdd_1p8_ddi, vdd_3p0_ddi y vdd_1p6_ddr (PMIC MAX77838, i2c-6 0x60); dmesg: al apagar 's6e3ha3_wqhd_exit' y 'dsim_set_panel_power(0)'; en nuestro port el panel queda encendido y alimentado mostrando negro (comentario de SweetFramebuffer.cpp y ausencia de código DSIM); CUÁNTO consume el panel así NO está medido: es la hipótesis que prueba el parche 0493"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0442-linux-reposo-completo.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "78afd891236efd18ff4d55ce3a989f6af6df9ef8e8b00de107eb33ed03e45cad"
+size = 5282
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

@@ -10,6 +10,7 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ## Nota vigente (2026-12-01 14:15)
 
+- **2026-12-01 15:00:** el Director desconecta y se lleva/para el teléfono. BOOT = min139 (guardián probado, E-0451; vuelve a iOS), hero-run con wdt.on=120. **0495** (reinicio a TWRP) compilado en CI 46657633117, SIN escribir. Contador D-0131: 2 de 40. Siguiente: escribir 0495, repetir la prueba con kill -STOP, y pruebas largas.
 - **Permiso vigente: D-0131** (40 escrituras en total BOOT+DROP sin preguntar, hasta 2026-12-08). Contador: 2 de 40 (min139 y DROP wdt). Fuera: EFS, RECOVERY, cargadores, datos del Director.
 
 - Cuatro cuelgues (el 4.º con min136, E-0447). En marcha desde 13:58: min136 sin consultas, `recovery.after` 2400 (debe volver a TWRP ~14:41).

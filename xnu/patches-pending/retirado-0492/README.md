@@ -1,0 +1,1 @@
+0492 (kern.hero_little_idle) retirado de la serie el 2026-12-01: la prueba A/B no mostró ahorro y el teléfono se colgó cerca de un minuto después del primer ciclo (E-0441). Causa del cuelgue desconocida.

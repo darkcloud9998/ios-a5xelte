@@ -1,0 +1,176 @@
+herolte: kern.hero_panel_sleep puts the display panel to sleep while the screen is off (0493)
+
+With the screen off the S6E3HA3 stayed on and powered, showing black (SweetFramebuffer.cpp); Linux on this phone sends it display off and sleep in, and cuts its rails (dmesg: s6e3ha3_wqhd_exit, dsim_set_panel_power(0); regulators vdd_1p8_ddi, vdd_3p0_ddi, vdd_1p6 off). This sends only the DCS commands, through DSIM0 as Samsung does, once the screen has been off 5 s and the DECON is stopped, and wakes the panel before the DECON runs again. Off by default; to be measured A/B in one boot.
+
+--- a/bsd/dev/herolte_gpu.c
++++ b/bsd/dev/herolte_gpu.c
+@@ -22,6 +22,7 @@
+ #include <mach/mach_time.h>
+ #include <machine/machine_routines.h>
+ #include <pexpert/pexpert.h>
++#include <sys/sysctl.h>
+ 
+ extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
+ void herolte_gpu_probe(void);
+@@ -3771,6 +3772,121 @@
+ 
+ void herolte_disp_restore(void);
+ 
++/*
++ * 0493: the panel to sleep while the screen is off. Until now "off" left the S6E3HA3 on and powered, showing black;
++ * Samsung's driver sends it DCS display off (0x28) and sleep in (0x10) (and cuts its rails, which is not done here), and
++ * sleep out (0x11), 120 ms, display on (0x29) to bring it back. The commands are DCS short writes through DSIM0
++ * (0x13900000, dsim_reg_8890.c: PKTHDR 0x3c; the header FIFO empty, FIFOCTRL 0x4c bit 10, INTSRC 0x34 bit 28) over the
++ * link as the bootloader left it, only if its HS clock is up (STATUS 0x0 bit 10). Off by default:
++ * kern.hero_panel_sleep=1 sleeps it once the screen has been off 5 s and the DECON is stopped, and it wakes as soon as
++ * the screen is asked on, the sysctl is 0 or the phone halts. kern.hero_panel_state: 0 awake, 1 asleep, -1 a command
++ * did not go out (no more sleeping this boot; waking is still tried).
++ */
++static int panel_sleep_want;
++static int panel_sleep_state;
++static bool panel_asleep;
++static vm_offset_t panel_dsim;
++static LCK_GRP_DECLARE(panel_grp, "herolte_panel");
++static LCK_MTX_DECLARE(panel_mtx, &panel_grp);
++SYSCTL_INT(_kern, OID_AUTO, hero_panel_sleep, CTLFLAG_RW | CTLFLAG_LOCKED, &panel_sleep_want, 0,
++    "HEROLTE: put the panel to sleep while the screen is off");
++SYSCTL_INT(_kern, OID_AUTO, hero_panel_state, CTLFLAG_RD | CTLFLAG_LOCKED, &panel_sleep_state, 0,
++    "HEROLTE: the panel: 0 awake, 1 asleep, -1 a command failed");
++
++/* One DCS command without parameters. panel_mtx held. */
++static bool
++hg_panel_cmd(uint8_t cmd)
++{
++	static bool shown;
++	if (!panel_dsim) {
++		panel_dsim = ml_io_map(0x13900000u, 0x1000);
++	}
++	if (!panel_dsim) {
++		return false;
++	}
++	uint32_t status = hg_rd(panel_dsim, 0x0), fifo = hg_rd(panel_dsim, 0x4c);
++	if (!shown) {
++		shown = true;
++		printf("HEROLTE PANEL: DSIM status %#x clkctrl %#x escmode %#x fifoctrl %#x intsrc %#x\n", status,
++		    hg_rd(panel_dsim, 0x10), hg_rd(panel_dsim, 0x1c), fifo, hg_rd(panel_dsim, 0x34));
++	}
++	if (!(status & (1u << 10)) || !(fifo & (1u << 10))) {
++		printf("HEROLTE PANEL: command %#x not sent: status %#x fifoctrl %#x\n", cmd, status, fifo);
++		return false;
++	}
++	hg_wr(panel_dsim, 0x34, 1u << 28);
++	hg_wr(panel_dsim, 0x3c, 0x05u | ((uint32_t)cmd << 8));
++	__asm__ volatile ("dsb sy" ::: "memory");
++	for (unsigned t = 0; t < 100; t++) {
++		if ((hg_rd(panel_dsim, 0x34) & (1u << 28)) || (hg_rd(panel_dsim, 0x4c) & (1u << 10))) {
++			return true;
++		}
++		hg_msleep(1);
++	}
++	printf("HEROLTE PANEL: command %#x did not leave the FIFO: fifoctrl %#x intsrc %#x\n", cmd, hg_rd(panel_dsim, 0x4c),
++	    hg_rd(panel_dsim, 0x34));
++	return false;
++}
++
++/* The first half of waking (before the DECON runs again); true if display on is still owed. panel_mtx held. */
++static bool
++hg_panel_sleep_out(void)
++{
++	if (!panel_asleep) {
++		return false;
++	}
++	bool ok = hg_panel_cmd(0x11);
++	hg_msleep(120);
++	if (!ok) {
++		panel_sleep_state = -1;
++	}
++	return true;
++}
++
++static void
++hg_panel_display_on(void)
++{
++	bool ok = hg_panel_cmd(0x29);
++	panel_asleep = false;
++	if (!ok) {
++		panel_sleep_state = -1;
++	} else if (panel_sleep_state == 1) {
++		panel_sleep_state = 0;
++	}
++	static unsigned said;
++	if (++said <= 40 || said % 100 == 0 || !ok) {
++		printf("HEROLTE PANEL: awake (%u)%s\n", said, ok ? "" : ", display on FAILED");
++	}
++}
++
++/* From the power thread: sleep it when wanted, wake it when the want or the dark screen are gone. */
++static void
++hg_panel_follow(bool off_long)
++{
++	lck_mtx_lock(&panel_mtx);
++	if (!panel_asleep && panel_sleep_want && off_long && panel_sleep_state == 0 && herolte_disp_state != 0 &&
++	    herolte_screen_off_at != 0) {
++		bool ok = hg_panel_cmd(0x28);
++		if (ok) {
++			panel_asleep = true;            /* from here on it has to be woken, whatever else fails */
++			ok = hg_panel_cmd(0x10);
++		}
++		panel_sleep_state = ok ? 1 : -1;
++		static unsigned said;
++		if (++said <= 40 || said % 100 == 0 || !ok) {
++			printf("HEROLTE PANEL: asleep (%u)%s\n", said, ok ? "" : " FAILED");
++		}
++		if (ok) {
++			hg_msleep(120);
++		}
++	} else if (panel_asleep && (!panel_sleep_want || herolte_screen_off_at == 0 || panel_sleep_state < 0)) {
++		if (hg_panel_sleep_out()) {
++			hg_panel_display_on();
++		}
++	}
++	lck_mtx_unlock(&panel_mtx);
++}
++
+ void
+ herolte_disp_stop(unsigned level)
+ {
+@@ -3801,9 +3917,23 @@
+ 	}
+ }
+ 
++static void hg_disp_restore_decon(void);
++
+ void
+ herolte_disp_restore(void)
+ {
++	lck_mtx_lock(&panel_mtx);
++	bool owed = hg_panel_sleep_out();       /* 0493 */
++	hg_disp_restore_decon();
++	if (owed) {
++		hg_panel_display_on();
++	}
++	lck_mtx_unlock(&panel_mtx);
++}
++
++static void
++hg_disp_restore_decon(void)
++{
+ 	uint32_t old = __atomic_exchange_n(&herolte_disp_state, 0, __ATOMIC_SEQ_CST);
+ 	if (old == 0 || !disp_decon) {
+ 		return;
+@@ -4279,6 +4409,7 @@
+ 				disp_i = 0;
+ 			}
+ 		}
++		hg_panel_follow(off != 0 && ns > 5ull * NSEC_PER_SEC);       /* 0493 */
+ 		/*
+ 		 * 0455 / 0459 (D-0098): herostep=<s> (s >= 10). With the screen off, 30 s after it went off and then every <s> s, three PMU power
+ 		 * domains are gated in turn (the six small ones, audio, G3D); DISP0 is left out (min86: it half-powers the display and the
+@@ -5626,6 +5757,7 @@
+ 	boolean_t recovery = (mode >= 2 && !off) || (type != 1 && !off);     /* 1 = kPERestartCPU (IOKit/IOPlatformExpert.h; not visible from C here) */
+ 	printf("HEROLTE: herohalt=%u: %s in 12 s (PS_HOLD_CONTROL %#x)\n", mode,
+ 	    off ? "power off" : (recovery ? "restart into recovery" : "restart"), *(volatile uint32_t *)(pmu + 0x330c));
++	panel_sleep_want = 0;   /* 0493: the panel awake before the reset */
+ 	hg_msleep(12000);
+ 	if (off) {
+ 		/* 0429: PS_HOLD_CONTROL read 0x5300 here (E-0248): bit 8 is the data bit S-Boot leaves high; clearing it is what

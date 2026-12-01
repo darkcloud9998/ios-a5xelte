@@ -1,0 +1,37 @@
+herolte: the hang watchdog restarts into recovery by software first (0495)
+
+The watchdog reset of 0494 works but comes back into iOS (E-0451), which overwrites the log of the hung boot. While the power thread lives, 15 s after the silence it now does the PMU software reset that herohalt uses, which lands in TWRP; the unpetted watchdog stays as the backup for a dead kernel.
+
+--- a/bsd/dev/herolte_gpu.c
++++ b/bsd/dev/herolte_gpu.c
+@@ -4024,7 +4024,8 @@
+ 	absolutetime_to_nanoseconds(mach_absolute_time() - wdt_fed_at, &silent);
+ 	silent /= NSEC_PER_SEC;
+ 	static uint64_t said_at;
+-	if (silent < (uint64_t)want) {
++	if (silent < (uint64_t)want + 15) {
++		/* 0495: still petted for 15 s past the silence, so that the line about it reaches the disk */
+ 		hg_wr(wdt_regs, 8, 0xffff);
+ 		if (silent >= (uint64_t)want / 2 && silent >= said_at + 10) {
+ 			said_at = silent;
+@@ -4034,11 +4035,18 @@
+ 			said_at = 0;
+ 		}
+ 	} else {
++		/*
++		 * 0495: a software reset, which S-Boot takes into recovery (as herohalt's), instead of waiting for the watchdog,
++		 * whose reset came back into iOS (E-0451) and so lost the log. Should this not reset, the unpetted watchdog does.
++		 */
+ 		static bool last_words;
+ 		if (!last_words) {
+ 			last_words = true;
+-			printf("HEROLTE WD: silent for %llu s: no more petting, restart into recovery follows (cnt %#x)\n", silent,
+-			    hg_rd(wdt_regs, 8));
++			printf("HEROLTE WD: silent for %llu s: restart into recovery now\n", silent);
++			hg_wr(wdt_pmu, 0x808, 0x12345678);
++			hg_wr(wdt_pmu, 0x80c, 0x12345674);
++			__asm__ volatile ("dsb sy" ::: "memory");
++			hg_wr(wdt_pmu, 0x400, 1);               /* SWRESET */
+ 		}
+ 	}
+ 	static uint64_t beat_at;

@@ -6636,3 +6636,18 @@ sha256 = "2248c1c327a6c0b8ae519c631a1764be80412466d4ebc012a25638a392b6e0d2"
 size = 868
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0451"
+title = "EL PERRO GUARDIÁN FUNCIONA (min139): armado con 120 s y alimentado (comprobado a los 4 min); a las 14:25:46 congelé hero-run (kill -STOP) por SSH; última muestra de potencia 14:25:42; el teléfono SE REINICIÓ SOLO y la primera muestra del arranque nuevo es de 14:30:28; VOLVIÓ A iOS, NO A TWRP (esperaba recovery por INFORM3): tras un reinicio por el perro guardián del hardware el cargador no respeta la marca; consecuencia: ya no hacen falta las teclas, pero el registro del arranque colgado se pierde; MEJORA: parche 0495, que con el hilo de energía vivo reinicia por SWRESET (como herohalt, que sí llega a TWRP) 15 s después del silencio; PRUEBA SIMULADA (espacio de usuario congelado), no un cuelgue real"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0451-despues.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "bd739cf641c157e078b34ac827d4983101b9654a4b8726a55d7f841d97180702"
+size = 5315
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

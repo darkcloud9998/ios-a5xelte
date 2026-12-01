@@ -6606,3 +6606,33 @@ sha256 = "2552755473e532c11456043b804cdb247a9f5031f76b6b01bbb2fb089cff97df"
 size = 3443
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0449"
+title = "PRUEBA SIN CONSULTAS (min136, 13:59-14:19): el teléfono vivió unos 20 minutos y NO se colgó: se APAGÓ desde iOS ('CPU halted' y herohalt=1 a TWRP) sin que mi temporizador de 2400 s hubiera vencido (no aparece 'recovery: halting now'); no sé quién lo apagó (probable: el Director desde iOS); NO DEMUESTRA que sin consultas no se cuelgue (20 min es menos que el cuelgue de 28 min)"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0449-resumen.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "d2dbfcb540c23e09e6e6daa693c1cf4d5a8e480bbbad83d394451185c9b9d981"
+size = 776
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0450"
+title = "ESCRITURAS 1 y 2 de 40 (D-0131): BOOT = min139 (sha256 ee3c293d62425dc1a37bb7515273a8110706437ab754e4a2a94550391a9ba971, leída de vuelta, EFS intacto; vuelta atrás min136 56d3312c...) y zona DROP = autorun (hero-run mesa-ios 46651733448, sha256 afc854eb...f4460) más wdt.on=120"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0450-escrituras.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "2248c1c327a6c0b8ae519c631a1764be80412466d4ebc012a25638a392b6e0d2"
+size = 868
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."

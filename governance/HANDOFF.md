@@ -8,7 +8,13 @@ Los informes para el jefe técnico (ChatGPT) usan el mismo formato: se le entreg
 
 ---
 
-## Nota vigente (2026-11-30 23:10)
+## Nota vigente (2026-12-01)
+
+- **min138 preparada, sin escribir** (E-0443): quita 0492 y añade 0493 `kern.hero_panel_sleep` (apagado por defecto). Falta autorización de BOOT.
+- **Orden de prueba:** escribir, arrancar; con el interruptor a 1, UNA prueba de bloquear 20 s y desbloquear (la imagen debe volver); solo entonces `hero-ab-reposo.sh 3 180 kern.hero_panel_sleep` con el cable quitado.
+- Linux duerme y desalimenta el panel con la pantalla apagada (E-0442).
+
+## Nota anterior (2026-11-30 23:10)
 
 - **Prueba A/B del reposo (E-0441): FALLIDA.** Sin ahorro (mediana -354 frente a -347 mA) y cuelgue un minuto después del primer ciclo. **No activar `kern.hero_little_idle`.** BOOT sigue en min137 (con el interruptor apagado). Teléfono en TWRP, 68 %.
 - **Después del cuelgue:** arranque sano a las 23:11 (SSH tras ~4 min, algo más que de costumbre; backboardd 53 y SpringBoard 27; interruptor a 0) y vuelto a TWRP. **El apagado NO se consiguió:** con el cable puesto, `reboot -p` reinicia otra vez en TWRP (dos intentos, 23:14 y 23:16); queda en TWRP cargando, 68 %. Para apagarlo: quitar el cable y Reboot → Power Off.

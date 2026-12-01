@@ -6516,3 +6516,18 @@ sha256 = "78afd891236efd18ff4d55ce3a989f6af6df9ef8e8b00de107eb33ed03e45cad"
 size = 5282
 immutable = true
 note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
+
+[[evidence]]
+id = "E-0443"
+title = "min138 PREPARADA Y NO ESCRITA: kernel CI xnu-fast 46617327436 (commit ab7c21e, suma coincide): frente a min137, se RETIRA 0492 (interruptor de relojes que acabó en cuelgue) y se AÑADE 0493 (kern.hero_panel_sleep, apagado por defecto: DCS 0x28/0x10 al panel con la pantalla apagada y el DECON parado, 0x11/0x29 al despertar, solo si el enlace DSIM está en HS); misma línea de arranque que min137 y min136, imagen sha256 f7ac0bf1d5000a24164b3c5cedcc10e83f06c812dcb151cff171463fb306cddf, verificador 36 PASS 0 FAIL; registros de DSIM tomados del kernel de Samsung (LineageOS universal8890, dsim_reg_8890.c y regs-dsim.h); LA SECUENCIA NO SE HA PROBADO EN EL TELÉFONO; requiere autorización de BOOT del Director (D-0128 ya usada)"
+kind = "log"
+path = "/home/pioxi/HackiOS/evidencias/registro/E-0443-min138.verify.txt"
+location = "scratch"
+created = "2026-12-01"
+domain = "device"
+level = "L2"
+device = "this-unit"
+sha256 = "008fe8b612955ea0416bff95f06c2483d8aa96eba35fc6b48f7553b521b5d77e"
+size = 3308
+immutable = true
+note = "copia permanente en ~/HackiOS/evidencias (fuera de git)."
